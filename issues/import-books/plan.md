@@ -3,7 +3,7 @@
 ## Status
 
 - [x] Task 1: Read the CSV and import new books (commit `50a5380`)
-- [ ] Task 2: Skip rows that are already on the shelf
+- [x] Task 2: Skip rows that are already on the shelf
 
 ## Decisions
 
@@ -57,7 +57,7 @@ Commit `50a5380`.
 
 **Done when** `python -m unittest` passes and a CSV with no duplicates imports correctly. Done: 43 tests pass.
 
-## Task 2: Skip rows that are already on the shelf — to do
+## Task 2: Skip rows that are already on the shelf — done
 
 ### Behavior
 
@@ -83,12 +83,12 @@ Running the same import again prints 7 `Skipped duplicate` lines and `Imported 0
 
 ### Tests
 
-- [ ] A row that matches a book already on the shelf is skipped and reported with its line number.
-- [ ] A row that repeats an earlier row in the same file is skipped.
-- [ ] The match is exact: `piranesi` against `Piranesi`, or the same title by another author, is imported as a new book.
-- [ ] Running the same import twice changes nothing the second time and exits with 0.
-- [ ] `books.csv` itself gives the output shown above.
+- [x] A row that matches a book already on the shelf is skipped and reported with its line number.
+- [x] A row that repeats an earlier row in the same file is skipped.
+- [x] The match is exact: `piranesi` against `Piranesi`, or the same title by another author, is imported as a new book.
+- [x] Running the same import twice changes nothing the second time and exits with 0.
+- [x] `books.csv` itself gives the output shown above.
 
-**Done when** `python -m unittest` passes and importing `books.csv` twice leaves exactly 5 books on the shelf.
+**Done when** `python -m unittest` passes and importing `books.csv` twice leaves exactly 5 books on the shelf. Done: 48 tests pass, and importing `books.csv` twice by hand leaves 5 books.
 
 Task 2 builds on Task 1 and changes the same file, so do them one after the other rather than in parallel.

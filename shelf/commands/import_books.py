@@ -21,8 +21,8 @@ def register(subparsers) -> None:
     parser.set_defaults(handler=run)
 
 
-def read_rows(name: str) -> list[tuple[str, str]]:
-    """The (title, author) pairs of a CSV file, in file order.
+def read_rows(name: str) -> list[tuple[int, str, str]]:
+    """The (line, title, author) rows of a CSV file, in file order.
 
     Raises ``ShelfError`` if the file cannot be read, the header is not
     exactly ``title,author``, or a row is not one non-empty title and one
@@ -46,24 +46,41 @@ def read_rows(name: str) -> list[tuple[str, str]]:
                 raise ShelfError(
                     f"{name} line {reader.line_num}: expected a title and an author"
                 )
-            rows.append((row[0], row[1]))
+            rows.append((reader.line_num, row[0], row[1]))
     except csv.Error as error:
         raise ShelfError(f"{name} line {reader.line_num}: {error}") from error
     return rows
 
 
+def plural(count: int, word: str) -> str:
+    return f"{count} {word if count == 1 else word + 's'}"
+
+
 def run(args: argparse.Namespace, store: Store) -> int:
     rows = read_rows(args.file)
     books = store.load()
+    # A row is a duplicate when its exact (title, author) pair is already on
+    # the shelf or was added earlier from this file.
+    seen = {(book.title, book.author) for book in books}
     next_id = max((book.id for book in books), default=0) + 1
-    added = [
-        Book(id=book_id, title=title, author=author)
-        for book_id, (title, author) in enumerate(rows, start=next_id)
-    ]
+    added: list[Book] = []
+    lines: list[str] = []
+    for line, title, author in rows:
+        if (title, author) in seen:
+            lines.append(f"Skipped duplicate: {title} by {author} (line {line})")
+            continue
+        seen.add((title, author))
+        book = Book(id=next_id + len(added), title=title, author=author)
+        added.append(book)
+        lines.append(f"Added {book}")
     # Save once, after the whole file has been read, so a bad file never
     # leaves half an import on the shelf.
     store.save(books + added)
-    for book in added:
-        print(f"Added {book}")
-    print(f"Imported {len(added)} {'book' if len(added) == 1 else 'books'}.")
+    for text in lines:
+        print(text)
+    skipped = len(rows) - len(added)
+    summary = f"Imported {plural(len(added), 'book')}"
+    if skipped:
+        summary += f", skipped {plural(skipped, 'duplicate')}"
+    print(summary + ".")
     return 0
